@@ -1,0 +1,223 @@
+<section class="top">
+  <div class="container">
+    <nav class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/custom-tailoring">Custom tailoring</a> / <span>Book</span></nav>
+    <h1>{{ confirmed() ? 'You’re booked.' : 'Book your measurement' }}</h1>
+    @if (!confirmed()) { <p class="lead">Six short steps. Nothing is charged until you confirm, and you can change anything before then.</p> }
+  </div>
+</section>
+
+@if (confirmed(); as b) {
+  <!-- ───────── Confirmation ───────── -->
+  <section class="container done">
+    <div class="done-card">
+      <span class="eyebrow">Booking confirmed</span>
+      <div class="bid"><small>Booking ID</small><b>{{ b.id }}</b></div>
+      <dl class="sum">
+        <div><dt>Service</dt><dd>{{ b.service }}</dd></div>
+        @if (b.service !== 'Existing Measurement') { <div><dt>When</dt><dd>{{ b.date | date: 'EEEE, d MMMM y' }} · {{ b.slot }}</dd></div> }
+        @if (b.service === 'Home Measurement') {
+          <div><dt>Where</dt><dd>{{ b.address }}, {{ b.area }}</dd></div>
+          <div><dt>Your specialist</dt><dd>{{ staffName(b.staffId) }} <span class="badge badge--ok badge--plain">Verified</span></dd></div>
+        }
+        @if (b.service === 'Outlet Measurement') { <div><dt>Where</dt><dd>Jamuna Future Park, Level 3, Kuril, Dhaka</dd></div> }
+        <div><dt>Category</dt><dd>{{ b.category }}{{ b.designId ? ' · ' + b.designId : '' }}</dd></div>
+        <div><dt>Service charge</dt><dd>{{ b.charge | bdt }} @if (b.charge) { <span class="muted">({{ b.paid ? 'paid — simulated' : 'pay at visit' }})</span> }</dd></div>
+      </dl>
+      <div class="next">
+        <h4>What happens next</h4>
+        <ol>
+          @if (b.service === 'Home Measurement') {
+            <li>{{ staffName(b.staffId) }} will call you from the Dola Fashion line to confirm the visit.</li>
+            <li>She measures you at home (about 25 minutes) and you approve the numbers on her form.</li>
+          } @else if (b.service === 'Outlet Measurement') {
+            <li>Visit the outlet at your chosen time and mention booking {{ b.id }}.</li>
+          } @else {
+            <li>Your approved measurement profile is attached to this order — no visit needed.</li>
+          }
+          <li>Your design goes to our factory and you can follow every stage in your account.</li>
+        </ol>
+      </div>
+      <div class="row row--wrap" style="gap: 14px">
+        <a class="btn" routerLink="/account/appointments">View my appointments</a>
+        @if (b.service !== 'Existing Measurement') { <button class="btn btn--outline" type="button" (click)="downloadIcs(b)">Add to calendar</button> }
+        <button class="btn btn--ghost" type="button" (click)="startOver()">Book another</button>
+      </div>
+      <p class="demo-note" style="margin-top: 28px">Preview: no SMS, email or payment was actually sent or taken.</p>
+    </div>
+  </section>
+} @else {
+  <section class="container wiz">
+    <!-- Stepper -->
+    <nav class="stepper" aria-label="Booking steps">
+      <div class="mprog"><span>Step {{ step() + 1 }} of 6 — <b>{{ labels[step()] }}</b></span><i><u [style.width.%]="((step() + 1) / 6) * 100"></u></i></div>
+      <ol>
+        @for (l of labels; track l; let i = $index) {
+          <li [class.on]="step() === i" [class.done]="i < step()"><button type="button" (click)="go(i)"><span class="n">@if (i < step()) { <app-icon name="check" [size]="14" /> } @else { {{ i + 1 }} }</span><span class="t">{{ l }}</span></button></li>
+        }
+      </ol>
+    </nav>
+
+    <!-- Step body -->
+    <div class="panel body" [class.page-enter]="true">
+      @switch (step()) {
+        @case (0) {
+          <h2>Select service</h2>
+          <div class="opts">
+            @for (s of services; track s.id) {
+              <button type="button" class="opt" [class.sel]="d().service === s.id" (click)="pickService(s.id)">
+                <app-icon [name]="s.icon" [size]="26" /><div><b>{{ s.t }}</b><p>{{ s.d }}</p></div><span class="badge badge--gold badge--plain">{{ s.price ? (s.price | bdt) : 'Free' }}</span>
+                @if (s.tag === 'Most popular') { <em>Most popular</em> }
+              </button>
+            }
+          </div>
+          @if (errors()['service']) { <p class="error">{{ errors()['service'] }}</p> }
+          @if (isExisting()) {
+            <div class="sub"><h4>Choose a saved profile</h4>
+              <div class="profiles">
+                @for (p of approvedProfiles(); track p.id) {
+                  <label class="prof" [class.sel]="d().profileId === p.id"><input type="radio" name="profile" [checked]="d().profileId === p.id" (change)="set('profileId', p.id)" /><div><b>{{ p.name }}</b><span>{{ p.id }} · {{ p.date | date: 'd MMM y' }} · {{ p.fit }} fit</span></div></label>
+                } @empty { <p class="muted">You have no approved measurement profiles yet. Choose a home or outlet measurement instead.</p> }
+              </div>
+              @if (errors()['profile']) { <p class="error">{{ errors()['profile'] }}</p> }
+            </div>
+          }
+          @if (isHome()) { <p class="note"><app-icon name="shield" [size]="18" /> Only verified female specialists are assigned to home visits. The ৳500 visit charge is adjusted against your order total.</p> }
+        }
+        @case (1) {
+          <h2>Select dress category</h2>
+          <div class="cat-grid">
+            @for (c of cats; track c.id) {
+              <button type="button" class="cat" [class.sel]="d().category === c.id" (click)="pickCategory(c.id)">
+                <app-art [spec]="{ kind: $any(c.kind), color: c.id === 'Kurti' ? '#b98787' : c.id === 'Dress' ? '#3c4a5c' : c.id === 'Three Piece' ? '#d7c5a5' : '#7a2f3a', accent: '#d6be9c', variant: 2, bg: '#ece3d5', pattern: c.id === 'Three Piece' ? 'jacquard' : 'plain' }" ratio="4 / 5" />
+                <b>{{ c.id }}</b><span>{{ c.blurb }}</span>
+              </button>
+            }
+          </div>
+          @if (errors()['category']) { <p class="error">{{ errors()['category'] }}</p> }
+        }
+        @case (2) {
+          <h2>Select design</h2>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" [class.on]="d().designMode === 'browse'" (click)="set('designMode', 'browse')">Browse existing designs</button>
+            <button type="button" role="tab" [class.on]="d().designMode === 'upload'" (click)="set('designMode', 'upload')">Upload reference image</button>
+            <button type="button" role="tab" [class.on]="d().designMode === 'custom'" (click)="set('designMode', 'custom')">Custom design request</button>
+          </div>
+          @if (errors()['mode']) { <p class="error">{{ errors()['mode'] }}</p> }
+          @switch (d().designMode) {
+            @case ('browse') {
+              <div class="dgrid">
+                @for (x of designs(); track x.id) {
+                  <button type="button" class="dcard" [class.sel]="d().designId === x.id" (click)="set('designId', x.id)"><app-art [spec]="x.art" ratio="3 / 4" /><span class="id">{{ x.id }}</span><b>{{ x.name }}</b><small>From {{ x.priceFrom | bdt }}</small>@if (d().designId === x.id) { <i><app-icon name="check" [size]="16" /></i> }</button>
+                }
+              </div>
+              <p class="muted small">Not seeing it? <a routerLink="/designs" class="link-inline">Open the full gallery</a> and choose “Use this design”.</p>
+              @if (errors()['design']) { <p class="error">{{ errors()['design'] }}</p> }
+            }
+            @case ('upload') {
+              <label class="drop">
+                <input type="file" accept="image/*" (change)="onFile($event)" />
+                @if (previewUrl()) { <img [src]="previewUrl()" alt="Your reference" /> } @else { <app-icon name="upload" [size]="28" /> }
+                <b>{{ d().referenceName || 'Choose an image' }}</b><span>JPG or PNG up to 8 MB. Our design team reviews it and confirms feasibility before production.</span>
+              </label>
+              <p class="demo-note">Preview: the image stays in your browser and is not uploaded.</p>
+              @if (errors()['ref']) { <p class="error">{{ errors()['ref'] }}</p> }
+            }
+            @case ('custom') {
+              <div class="field"><label for="note">Describe your design</label>
+                <textarea id="note" class="textarea" rows="6" placeholder="e.g. A mid-calf kurti with a boat neck, three-quarter sleeves and fine pintucks at the yoke…" [ngModel]="d().customNote" (ngModelChange)="set('customNote', $event)"></textarea>
+                <span class="hint">Our designer will call you to refine details if needed.</span>
+                @if (errors()['note']) { <span class="error">{{ errors()['note'] }}</span> }
+              </div>
+            }
+          }
+        }
+        @case (3) {
+          <h2>Fabric &amp; customisation</h2>
+          <h4 class="h">Fabric</h4>
+          <div class="fgrid">
+            @for (f of fabrics; track f.id) {
+              <button type="button" class="fcard" [class.sel]="d().fabricId === f.id" (click)="set('fabricId', f.id)"><app-art [spec]="f.art" ratio="1 / 1" /><b>{{ f.name }}</b><small>{{ f.perMeter | bdt }} / m</small></button>
+            }
+          </div>
+          @if (errors()['fabric']) { <p class="error">{{ errors()['fabric'] }}</p> }
+          <h4 class="h">Colour <small>{{ colorName() }}</small></h4>
+          <div class="row row--wrap" style="gap: 14px">@for (c of palette; track c.hex) { <button class="swatch" type="button" [style.background]="c.hex" [class.is-active]="d().color === c.hex" [title]="c.name" [attr.aria-label]="c.name" (click)="set('color', c.hex)"></button> }</div>
+          @if (errors()['color']) { <p class="error">{{ errors()['color'] }}</p> }
+          <div class="three">
+            <div><h4 class="h">Neckline</h4><div class="row row--wrap" style="gap: 8px">@for (n of necklines; track n) { <button type="button" class="chip" [class.is-active]="d().neckline === n" (click)="set('neckline', n)">{{ n }}</button> }</div></div>
+            <div><h4 class="h">Sleeve</h4><div class="row row--wrap" style="gap: 8px">@for (n of sleeves; track n) { <button type="button" class="chip" [class.is-active]="d().sleeve === n" (click)="set('sleeve', n)">{{ n }}</button> }</div></div>
+            <div><h4 class="h">Dress length</h4><div class="row row--wrap" style="gap: 8px">@for (n of lengths; track n) { <button type="button" class="chip" [class.is-active]="d().length === n" (click)="set('length', n)">{{ n }}</button> }</div></div>
+          </div>
+          <div class="field" style="margin-top: 28px"><label for="ins">Additional instructions</label><textarea id="ins" class="textarea" rows="3" placeholder="Embroidery placement, lining, pockets, matching dupatta…" [ngModel]="d().instructions" (ngModelChange)="set('instructions', $event)"></textarea></div>
+        }
+        @case (4) {
+          <h2>Your details</h2>
+          <div class="form-grid">
+            <div class="field"><label for="nm">Full name</label><input id="nm" class="input" [class.is-invalid]="errors()['name']" autocomplete="name" [ngModel]="d().name" (ngModelChange)="set('name', $event)" />@if (errors()['name']) { <span class="error">{{ errors()['name'] }}</span> }</div>
+            <div class="field"><label for="ph">Mobile number</label><input id="ph" class="input" inputmode="tel" placeholder="01712 345678" [class.is-invalid]="errors()['phone']" autocomplete="tel" [ngModel]="d().phone" (ngModelChange)="set('phone', $event)" />@if (errors()['phone']) { <span class="error">{{ errors()['phone'] }}</span> }</div>
+            <div class="field full"><label for="em">Email</label><input id="em" class="input" type="email" [class.is-invalid]="errors()['email']" autocomplete="email" [ngModel]="d().email" (ngModelChange)="set('email', $event)" />@if (errors()['email']) { <span class="error">{{ errors()['email'] }}</span> }</div>
+            @if (isHome() || isExisting()) {
+              <div class="field full"><label for="ad">{{ isHome() ? 'Visit address' : 'Delivery address' }}</label><textarea id="ad" class="textarea" rows="2" [class.is-invalid]="errors()['address']" autocomplete="street-address" [ngModel]="d().address" (ngModelChange)="set('address', $event)" placeholder="House, road, block"></textarea>@if (errors()['address']) { <span class="error">{{ errors()['address'] }}</span> }</div>
+              <div class="field"><label for="ar">Area</label><select id="ar" class="select" [class.is-invalid]="errors()['area']" [ngModel]="d().area" (ngModelChange)="set('area', $event)"><option value="">Select area</option>@for (a of areas; track a) { <option [value]="a">{{ a }}</option> }</select>
+                @if (errors()['area']) { <span class="error">{{ errors()['area'] }}</span> } @else if (isHome() && d().area) { <span class="hint">{{ coverage() }} verified specialist{{ coverage() === 1 ? '' : 's' }} cover {{ d().area }}.</span> }</div>
+            }
+            @if (needsAppointment()) {
+              <div class="field"><label for="dt">Preferred appointment date</label><input id="dt" class="input" type="date" [min]="minDate" [max]="maxDate" [class.is-invalid]="errors()['date']" [ngModel]="d().date" (ngModelChange)="set('date', $event)" />@if (errors()['date']) { <span class="error">{{ errors()['date'] }}</span> }</div>
+              <div class="field full"><span class="label">Preferred time slot</span>
+                @if (!d().date || (isHome() && !d().area)) { <p class="hint">{{ isHome() && !d().area ? 'Select your area and date to see available times.' : 'Select a date to see available times.' }}</p> }
+                <div class="slots">
+                  @for (s of slotMap(); track s.slot) {
+                    <button type="button" class="slot" [class.sel]="d().slot === s.slot" [disabled]="s.free === 0" (click)="set('slot', s.slot)"><b>{{ s.slot }}</b><small>@if (!d().date || (isHome() && !d().area)) { — } @else if (s.free === 0) { Fully booked } @else if (isHome() && s.free === 1) { 1 specialist left } @else { Available }</small></button>
+                  }
+                </div>
+                @if (errors()['slot']) { <span class="error">{{ errors()['slot'] }}</span> }
+                @if (isHome()) { <span class="hint"><app-icon name="shield" [size]="14" /> Each specialist can only hold one visit per slot — fully booked times are disabled so double booking can’t happen.</span> }
+              </div>
+            }
+          </div>
+        }
+        @case (5) {
+          <h2>Review &amp; confirm</h2>
+          <dl class="sum">
+            <div><dt>Service</dt><dd>{{ d().service }}</dd></div>
+            <div><dt>Category</dt><dd>{{ d().category }}</dd></div>
+            <div><dt>Design</dt><dd>{{ d().designMode === 'browse' ? (design()?.name + ' · ' + d().designId) : d().designMode === 'upload' ? 'Reference: ' + d().referenceName : 'Custom request' }}</dd></div>
+            <div><dt>Fabric &amp; colour</dt><dd>{{ fabric()?.name }} · {{ colorName() }}</dd></div>
+            <div><dt>Details</dt><dd>{{ d().neckline }} neck · {{ d().sleeve }} sleeve · {{ d().length }}</dd></div>
+            @if (needsAppointment()) { <div><dt>Appointment</dt><dd>{{ d().date | date: 'EEE, d MMM y' }} · {{ d().slot }}</dd></div> }
+            <div><dt>Contact</dt><dd>{{ d().name }} · {{ d().phone }}</dd></div>
+            @if (isHome()) { <div><dt>Address</dt><dd>{{ d().address }}, {{ d().area }}</dd></div> }
+          </dl>
+          <h4 class="h">Service charge &amp; payment</h4>
+          <div class="charge"><span>{{ d().service }}</span><b>{{ charge() | bdt }}</b></div>
+          @if (charge()) {
+            <div class="pay">@for (p of payments; track p.id) { <label class="prof" [class.sel]="d().payment === p.id"><input type="radio" name="pay" [checked]="d().payment === p.id" (change)="set('payment', $any(p.id))" /><b>{{ p.t }}</b></label> }</div>
+            <p class="demo-note">Simulated payment: no money is taken in this preview. In production, bKash, Nagad and card payments are created and verified server-side before a booking is marked paid.</p>
+          }
+          <label class="check consent"><input type="checkbox" [checked]="d().consent" (change)="set('consent', $any($event.target).checked)" />
+            <span>I consent to my body measurements being recorded and stored securely by Dola Fashion for making my garments, and I agree to the <a routerLink="/terms" target="_blank" class="link-inline">Terms</a> and <a routerLink="/privacy" target="_blank" class="link-inline">Privacy Policy</a>.</span></label>
+          @if (errors()['consent']) { <p class="error">{{ errors()['consent'] }}</p> }
+        }
+      }
+
+      <div class="nav">
+        @if (step() > 0) { <button class="btn btn--outline" type="button" (click)="back()">Back</button> } @else { <span></span> }
+        @if (step() < 5) { <button class="btn" type="button" (click)="next()">Continue</button> }
+        @else { <button class="btn btn--lg" type="button" [disabled]="busy()" (click)="confirm()">{{ busy() ? 'Confirming…' : 'Confirm appointment' }}</button> }
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <aside class="summary">
+      <div class="prev"><app-art [spec]="preview()" ratio="3 / 4" />@if (!d().category) { <span class="ph">Your design preview appears here</span> }</div>
+      <div class="s-lines">
+        <div><span>Service</span><b>{{ d().service || '—' }}</b></div>
+        <div><span>Category</span><b>{{ d().category || '—' }}</b></div>
+        <div><span>Design</span><b>{{ d().designId || (d().designMode === 'custom' ? 'Custom' : d().designMode === 'upload' ? 'Reference' : '—') }}</b></div>
+        <div><span>Fabric</span><b>{{ fabric()?.name || '—' }}</b></div>
+        @if (needsAppointment() && d().date) { <div><span>When</span><b>{{ d().date | date: 'd MMM' }}{{ d().slot ? ', ' + d().slot.split(' – ')[0] : '' }}</b></div> }
+      </div>
+      <div class="s-total"><div><span>Service charge</span><b>{{ charge() | bdt }}</b></div>@if (estimate().total) { <div class="est"><span>Est. garment (fabric + making)</span><b>≈ {{ estimate().total | bdt }}</b></div> }</div>
+    </aside>
+  </section>
+}

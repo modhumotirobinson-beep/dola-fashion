@@ -1,0 +1,76 @@
+// ─────────────────────────────────────────────────────────────
+// DOLA FASHION — design tokens
+// Palette comes straight from the brand brief. Everything else is
+// a tint/shade of these five so the UI never drifts into "too many colours".
+// ─────────────────────────────────────────────────────────────
+:root {
+  // Brand palette
+  --ivory: #f7f3ed;
+  --champagne: #d6be9c;
+  --charcoal: #252525;
+  --white: #ffffff;
+  --rose: #b98787;
+
+  // Derived neutrals
+  --ivory-2: #efe8de;
+  --ivory-3: #e6ddcf;
+  --champagne-soft: #ece1cf;
+  --champagne-deep: #b89d74;
+  --rose-soft: #ecdcd8;
+  --rose-deep: #9a6b6b;
+  --ink: #252525;
+  --ink-2: #4b4640;
+  --ink-3: #7d756b;
+  --line: #e3dacb;
+  --line-strong: #cfc3ae;
+
+  // Functional (muted so they sit inside the palette)
+  --ok: #5f7f6a;
+  --ok-soft: #e3ebe5;
+  --warn: #a97f33;
+  --warn-soft: #f3e8d2;
+  --bad: #a1504c;
+  --bad-soft: #f1dedc;
+  --info: #5b6f82;
+  --info-soft: #e1e8ee;
+
+  // Type
+  --font-display: 'Playfair Display', 'Times New Roman', serif;
+  --font-body: 'Inter', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-bn: 'Hind Siliguri', 'Inter', sans-serif;
+
+  // Shape & depth — deliberately restrained (no pill-heavy, over-rounded UI)
+  --radius-s: 2px;
+  --radius: 4px;
+  --radius-l: 8px;
+  --shadow-s: 0 1px 2px rgba(37, 37, 37, 0.06);
+  --shadow-m: 0 8px 24px -8px rgba(37, 37, 37, 0.14);
+  --shadow-l: 0 24px 60px -20px rgba(37, 37, 37, 0.28);
+
+  // Motion
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
+  --t-slow: 640ms;
+
+  // Layout
+  --container: 1320px;
+  --gutter: 40px;
+  --header-h: 76px;
+}
+
+$bp-sm: 560px;
+$bp-md: 820px;
+$bp-lg: 1100px;
+$bp-xl: 1320px;
+
+@mixin up($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+@mixin down($bp) {
+  @media (max-width: $bp - 1px) {
+    @content;
+  }
+}

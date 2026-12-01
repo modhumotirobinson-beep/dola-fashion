@@ -1,0 +1,218 @@
+<!-- 3. HERO -->
+<section class="hero">
+  <div class="hero-art"><app-hero-art /></div>
+  <div class="container hero-in">
+    <div class="hero-copy">
+      <span class="eyebrow" [class.bn]="i18n.isBn()">{{ i18n.t('hero.eyebrow') }}</span>
+      <h1 [class.bn]="i18n.isBn()">
+        @if (!i18n.isBn()) { Your Perfect Fit,<br /><em>Designed Around You.</em> } @else { {{ i18n.t('hero.title') }} }
+      </h1>
+      <p class="lead" [class.bn]="i18n.isBn()">{{ i18n.t('hero.sub') }}</p>
+      <div class="hero-cta">
+        <a routerLink="/book" class="btn btn--lg" [class.bn]="i18n.isBn()">{{ i18n.t('cta.book') }}</a>
+        <a routerLink="/shop" class="btn btn--outline btn--lg" [class.bn]="i18n.isBn()">{{ i18n.t('cta.shop') }}</a>
+      </div>
+      <ul class="hero-trust">
+        <li><b>Verified</b> female specialists</li>
+        <li><b>Free</b> alteration in 7 days</li>
+        <li><b>Own</b> factory, Dhaka</li>
+      </ul>
+    </div>
+    <div class="hero-card">
+      <span class="eyebrow">Next available visit</span>
+      <p class="t">Today, 4:30 PM</p>
+      <p class="muted">Gulshan · Banani · Baridhara</p>
+      <a routerLink="/book" class="link">Reserve a slot <app-icon name="arrow" [size]="14" /></a>
+    </div>
+  </div>
+</section>
+
+<!-- Services strip -->
+<section class="strip">
+  <div class="container strip-in">
+    <div><app-icon name="ruler" /><span>Home measurement by verified women</span></div>
+    <div><app-icon name="scissors" /><span>Made in our own Dhaka factory</span></div>
+    <div><app-icon name="swap" /><span>One free alteration within 7 days</span></div>
+    <div><app-icon name="truck" /><span>Nationwide delivery · COD available</span></div>
+  </div>
+</section>
+
+<!-- 6. CUSTOM TAILORING INTRO -->
+<section class="section">
+  <div class="container intro">
+    <div class="intro-art">
+      <app-art [spec]="gownArt" ratio="3 / 4" />
+      <app-art class="inset" [spec]="tapeArt" ratio="1 / 1" />
+    </div>
+    <div class="intro-copy">
+      <span class="eyebrow">Custom tailoring</span>
+      <h2>Designed around <em>you</em>, not a size chart.</h2>
+      <p class="lead">Choose a design you love. A trained female specialist visits your home, measures you with care, and your approved fit goes straight to our atelier — no shop visits, no guesswork.</p>
+      <ul class="ticks">
+        <li>Choose from our gallery, upload a reference, or describe your own</li>
+        <li>Pick fabric, colour, neckline, sleeve and length</li>
+        <li>Approve your measurements on the spot, reuse them forever</li>
+        <li>Track cutting, stitching and finishing from your account</li>
+      </ul>
+      <div class="row row--wrap" style="gap: 28px">
+        <a routerLink="/book" class="btn">{{ i18n.t('cta.book') }}</a>
+        <a routerLink="/custom-tailoring" class="link">Explore custom tailoring</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. FEATURED CATEGORIES -->
+<section class="section section--white">
+  <div class="container">
+    <app-section-head eyebrow="Collections" title="Shop by category" sub="Six ways into the Dola wardrobe." [center]="true" />
+    <div class="cats">
+      @for (c of cats; track c.id) {
+        <a class="cat" [routerLink]="c.link.split('?')[0]" [queryParams]="c.link.includes('?') ? { category: c.id } : {}">
+          <app-art [spec]="c.art" ratio="4 / 5" />
+          <div class="cat-label"><h3>{{ c.name }}</h3><p>{{ c.tagline }}</p><span class="link">Explore</span></div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 8. NEW ARRIVALS -->
+<section class="section">
+  <div class="container">
+    <app-section-head eyebrow="Just arrived" title="New arrivals" link="/shop" linkLabel="Shop all new" />
+  </div>
+  <div class="container rail-wrap">
+    <div class="rail" #rail>
+      @for (p of newArrivals(); track p.id) { <app-product-card [product]="p" (quickView)="quick.set($event)" /> }
+    </div>
+    <div class="rail-nav">
+      <button class="icon-round" type="button" (click)="scrollRail(-1)" aria-label="Previous"><app-icon name="chevron-left" /></button>
+      <button class="icon-round" type="button" (click)="scrollRail(1)" aria-label="Next"><app-icon name="chevron" /></button>
+    </div>
+  </div>
+</section>
+
+<!-- 9. BEST SELLERS -->
+<section class="section section--sand">
+  <div class="container">
+    <app-section-head eyebrow="Loved most" title="Best sellers" sub="The pieces our customers reorder in every colour." link="/shop?sort=best" linkLabel="Shop best sellers" />
+    <div class="grid4">
+      @for (p of best(); track p.id) { <app-product-card [product]="p" (quickView)="quick.set($event)" /> }
+    </div>
+  </div>
+</section>
+
+<!-- 10. HOW IT WORKS -->
+<section class="section">
+  <div class="container">
+    <app-section-head eyebrow="How it works" title="From your doorstep to our atelier and back" [center]="true" />
+    <ol class="steps">
+      @for (s of steps; track s.n) {
+        <li><span class="n">{{ s.n }}</span><h4>{{ s.t }}</h4><p>{{ s.d }}</p></li>
+      }
+    </ol>
+    <div class="center" style="margin-top: 56px"><a routerLink="/book" class="btn btn--lg">{{ i18n.t('cta.book') }}</a></div>
+  </div>
+</section>
+
+<!-- 11. WHY CHOOSE -->
+<section class="section section--white">
+  <div class="container why">
+    <div class="why-head">
+      <span class="eyebrow">Why Dola Fashion</span>
+      <h2>Fashion that <em>respects</em> your privacy, your time and your body.</h2>
+      <app-art [spec]="fabricArt" ratio="16 / 10" />
+    </div>
+    <div class="why-grid">
+      @for (w of why; track w.t) { <div><h4>{{ w.t }}</h4><p>{{ w.d }}</p></div> }
+    </div>
+  </div>
+</section>
+
+<!-- 12. MANUFACTURING -->
+<section class="section section--dark">
+  <div class="container make">
+    <div class="make-art"><app-art [spec]="spoolArt" ratio="4 / 5" /></div>
+    <div>
+      <span class="eyebrow">Our manufacturing experience</span>
+      <h2>Every stitch, in <em>our own hands.</em></h2>
+      <p class="lead light">From fabric allocation to the final press, each garment moves through our Dhaka factory one stage at a time — cutting, stitching, finishing, then a seven-point quality check that no order skips.</p>
+      <div class="stats">
+        @for (s of stats; track s.l) { <div><b>{{ s.v }}</b><span>{{ s.l }}</span></div> }
+      </div>
+      <a routerLink="/our-story" class="btn btn--outline-light">Our story</a>
+    </div>
+  </div>
+</section>
+
+<!-- 13. TESTIMONIALS -->
+<section class="section">
+  <div class="container narrow">
+    <span class="eyebrow center-block">Kind words</span>
+    <div class="quote" aria-live="polite">
+      <p class="q">“{{ testimonials[t()].quote }}”</p>
+      <p class="who"><b>{{ testimonials[t()].name }}</b> · {{ testimonials[t()].place }}<br /><span class="muted">{{ testimonials[t()].item }}</span></p>
+    </div>
+    <div class="q-nav">
+      <button class="icon-round" type="button" (click)="next(-1)" aria-label="Previous testimonial"><app-icon name="chevron-left" /></button>
+      <div class="dots">@for (x of testimonials; track $index) { <i [class.on]="$index === t()" (click)="t.set($index)"></i> }</div>
+      <button class="icon-round" type="button" (click)="next(1)" aria-label="Next testimonial"><app-icon name="chevron" /></button>
+    </div>
+    <p class="demo center muted small">Testimonials are sample content for the design preview.</p>
+  </div>
+</section>
+
+<!-- 14. OUTLET -->
+<section class="section section--sand">
+  <div class="container outlet">
+    <div>
+      <span class="eyebrow">Visit us</span>
+      <h2>Jamuna Future Park Outlet</h2>
+      <p class="lead">Try the collection, get measured by our team, and collect or alter your custom pieces in person.</p>
+      <dl class="facts">
+        <div><dt>Address</dt><dd>Level 3, Jamuna Future Park<br />Kuril, Dhaka 1229</dd></div>
+        <div><dt>Hours</dt><dd>Daily, 10:00 – 22:00</dd></div>
+        <div><dt>Services</dt><dd>Try-on · Outlet measurement · Alterations · Collection</dd></div>
+      </dl>
+      <div class="row row--wrap" style="gap: 20px">
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Jamuna+Future+Park+Dhaka" target="_blank" rel="noopener">Get directions</a>
+        <a routerLink="/outlet" class="link">Outlet details</a>
+      </div>
+    </div>
+    <app-art [spec]="outletArt" ratio="1 / 1" />
+  </div>
+</section>
+
+<!-- 15. SOCIAL -->
+<section class="section section--tight">
+  <div class="container">
+    <app-section-head eyebrow="@dolafashion" title="Follow the atelier" sub="Behind-the-scenes from the cutting table, new drops and styling ideas." [center]="true" />
+    <div class="insta">
+      @for (s of social; track $index) {
+        <a href="javascript:void 0" class="insta-tile" aria-label="Instagram post (demo)"><app-art [spec]="s" ratio="1 / 1" /><span><app-icon name="instagram" [size]="22" /></span></a>
+      }
+    </div>
+    <p class="demo center muted small">Social gallery uses placeholder artwork until Instagram is connected.</p>
+  </div>
+</section>
+
+<!-- 16. NEWSLETTER -->
+<section class="news">
+  <div class="container news-in">
+    <div>
+      <h2>Be first to the new season.</h2>
+      <p class="muted">Collection previews, Eid and wedding-season edits, and early access to our atelier slots.</p>
+    </div>
+    @if (!subscribed()) {
+      <form (ngSubmit)="subscribe()" class="news-form">
+        <input class="input" type="email" name="email" placeholder="Your email address" [ngModel]="email()" (ngModelChange)="email.set($event)" aria-label="Email address" />
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+    } @else {
+      <p class="ok">Thank you — you’re on the list.</p>
+    }
+  </div>
+</section>
+
+<app-quick-view [product]="quick()" (closed)="quick.set(null)" />
