@@ -6,7 +6,12 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "photos": "node scripts/photos.mjs",
+    "photos:watch": "node scripts/photos.mjs --watch",
+    "photos:optimize": "node scripts/optimize-photos.mjs",
+    "prestart": "node scripts/photos.mjs",
+    "prebuild": "node scripts/photos.mjs"
   },
   "private": true,
   "dependencies": {
@@ -35,6 +40,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "sharp": "^0.35.6",
     "typescript": "~5.7.2"
   }
 }

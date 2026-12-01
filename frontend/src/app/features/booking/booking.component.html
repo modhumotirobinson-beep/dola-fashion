@@ -88,7 +88,7 @@
           <div class="cat-grid">
             @for (c of cats; track c.id) {
               <button type="button" class="cat" [class.sel]="d().category === c.id" (click)="pickCategory(c.id)">
-                <app-art [spec]="{ kind: $any(c.kind), color: c.id === 'Kurti' ? '#b98787' : c.id === 'Dress' ? '#3c4a5c' : c.id === 'Three Piece' ? '#d7c5a5' : '#7a2f3a', accent: '#d6be9c', variant: 2, bg: '#ece3d5', pattern: c.id === 'Three Piece' ? 'jacquard' : 'plain' }" ratio="4 / 5" />
+                <app-art [spec]="catArt(c.id)" ratio="4 / 5" />
                 <b>{{ c.id }}</b><span>{{ c.blurb }}</span>
               </button>
             }
@@ -209,7 +209,7 @@
 
     <!-- Summary -->
     <aside class="summary">
-      <div class="prev"><app-art [spec]="preview()" ratio="3 / 4" />@if (!d().category) { <span class="ph">Your design preview appears here</span> }</div>
+      <div class="prev"><app-art [spec]="preview()" ratio="3 / 4" />@if (!d().category) { <span class="ph">Your design preview appears here</span> } @else if (previewIsPhoto()) { <span class="ph">Reference photo — your colour and details are applied in production</span> }</div>
       <div class="s-lines">
         <div><span>Service</span><b>{{ d().service || '—' }}</b></div>
         <div><span>Category</span><b>{{ d().category || '—' }}</b></div>

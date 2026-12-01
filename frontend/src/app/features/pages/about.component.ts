@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SITE_ART } from '../../core/data/site-art';
 import { ArtSpec } from '../../shared/ui/art';
 import { ArtComponent } from '../../shared/ui/art.component';
 import { INFO_STYLES } from './info.styles';
@@ -20,7 +21,7 @@ import { INFO_STYLES } from './info.styles';
   `,
   styles: [INFO_STYLES],
 })
-export class AboutComponent { a: ArtSpec = { kind: 'rail', color: '#b98787', bg: '#e8dcc9' }; }
+export class AboutComponent { a: ArtSpec = SITE_ART.about; }
 
 @Component({
   selector: 'app-story',

@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DESIGNS, FABRICS, LENGTHS, NECKLINES, PALETTE, SLEEVES } from '../../core/data/catalog.data';
 import { AREAS, SLOTS, STAFF, isoDay } from '../../core/data/ops.data';
+import { SITE_ART } from '../../core/data/site-art';
+import { PhotoService } from '../../core/services/photo.service';
 import { Booking } from '../../core/models/models';
 import { BookingDraft, BookingService } from '../../core/services/booking.service';
 import { MeasureService } from '../../core/services/measure.service';
@@ -56,6 +58,10 @@ export class BookingComponent {
     { id: 'Outlet Measurement', price: 0, t: 'Outlet measurement', d: 'Visit us at Jamuna Future Park, Level 3. Walk-in friendly with a booked slot.', tag: 'Free', icon: 'pin' },
   ];
   cats = CATS;
+  catArt = (id: string): ArtSpec => SITE_ART.book[id];
+  private photos = inject(PhotoService);
+  /** true when the live preview is showing a real photograph (it then can't reflect neckline/sleeve choices) */
+  previewIsPhoto = computed(() => !!this.photos.resolve(this.preview()));
   fabrics = FABRICS;
   palette = PALETTE;
   necklines = NECKLINES;
@@ -116,9 +122,13 @@ export class BookingComponent {
     const floor = d.length === 'Floor length';
     const kind = (des ? (des.art.kind as ArtSpec['kind']) : (c?.kind ?? 'dress') as ArtSpec['kind']);
     const k = kind === 'dress' && floor ? 'gown' : kind;
+    // A real photo of the chosen design (or category) is shown when one exists; otherwise the live SVG preview
+    // that reflects colour, neckline and sleeve choices.
+    const ref = des?.art ?? (c ? SITE_ART.book[c.id] : undefined);
     return {
       kind: k, color: d.color || des?.art.color || this.fabric()?.art.color || '#b98787', accent: '#d6be9c', bg: '#ece3d5',
       variant: variantFor(neck, sl), pattern: this.fabric()?.art.pattern ?? des?.art.pattern ?? 'plain',
+      photo: ref?.photo, pool: ref?.pool, poolIdx: ref?.poolIdx,
     };
   });
 

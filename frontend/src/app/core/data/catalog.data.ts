@@ -1,4 +1,4 @@
-import { ArtKind, ArtPattern, ArtSpec } from '../../shared/ui/art';
+import { ArtKind, ArtPattern, ArtSpec, ArtView } from '../../shared/ui/art';
 import { Category, ColorOpt, Design, Fabric, Product, Review } from '../models/models';
 
 const BG = ['#ece3d5', '#e8d9d3', '#e5d8c3', '#ddd5c9', '#e6ded2'];
@@ -27,12 +27,12 @@ export const PALETTE: ColorOpt[] = Object.values(COLORS);
 
 // ── Categories ───────────────────────────────────────────────
 export const CATEGORIES: Category[] = [
-  { id: 'three-piece', name: "Women's Three Piece", tagline: 'Kameez, trouser & dupatta, as one considered set', art: { kind: 'threepiece', color: '#d7c5a5', accent: '#b98787', variant: 1, pattern: 'jacquard', bg: BG[0] }, link: '/shop?category=three-piece' },
-  { id: 'kurti', name: 'Kurti', tagline: 'Everyday elegance, cut for movement', art: { kind: 'kurti', color: '#b98787', accent: '#d6be9c', variant: 2, bg: BG[1] }, link: '/shop?category=kurti' },
-  { id: 'dress', name: "Women's Dresses", tagline: 'Silhouettes that move with you', art: { kind: 'dress', color: '#3c4a5c', accent: '#d6be9c', variant: 2, bg: BG[2] }, link: '/shop?category=dress' },
-  { id: 'custom', name: 'Custom-made Outfits', tagline: 'Measured at your home, made in our atelier', art: { kind: 'tape', color: '#f1e8d6', bg: '#e8dccb' }, link: '/custom-tailoring' },
-  { id: 'seasonal', name: 'Seasonal Collections', tagline: 'Eid, winter & wedding season edits', art: { kind: 'kurti', color: '#5b3a52', accent: '#d6be9c', variant: 3, pattern: 'jacquard', bg: BG[3] }, link: '/shop?category=seasonal' },
-  { id: 'premium', name: 'Premium Collection', tagline: 'Hand-finished pieces for occasions that matter', art: { kind: 'gown', color: '#7a2f3a', accent: '#d6be9c', variant: 1, pattern: 'jacquard', bg: BG[1] }, link: '/shop?category=premium' },
+  { id: 'three-piece', name: "Women's Three Piece", tagline: 'Kameez, trouser & dupatta, as one considered set', art: { kind: 'threepiece', color: '#d7c5a5', accent: '#b98787', variant: 1, pattern: 'jacquard', bg: BG[0], photo: 'categories/three-piece', pool: 'three-piece', poolIdx: 0 }, link: '/shop?category=three-piece' },
+  { id: 'kurti', name: 'Kurti', tagline: 'Everyday elegance, cut for movement', art: { kind: 'kurti', color: '#b98787', accent: '#d6be9c', variant: 2, bg: BG[1], photo: 'categories/kurti', pool: 'kurti', poolIdx: 0 }, link: '/shop?category=kurti' },
+  { id: 'dress', name: "Women's Dresses", tagline: 'Silhouettes that move with you', art: { kind: 'dress', color: '#3c4a5c', accent: '#d6be9c', variant: 2, bg: BG[2], photo: 'categories/dress', pool: 'dress', poolIdx: 0 }, link: '/shop?category=dress' },
+  { id: 'custom', name: 'Custom-made Outfits', tagline: 'Measured at your home, made in our atelier', art: { kind: 'tape', color: '#f1e8d6', bg: '#e8dccb', photo: 'categories/custom' }, link: '/custom-tailoring' },
+  { id: 'seasonal', name: 'Seasonal Collections', tagline: 'Eid, winter & wedding season edits', art: { kind: 'kurti', color: '#5b3a52', accent: '#d6be9c', variant: 3, pattern: 'jacquard', bg: BG[3], photo: 'categories/seasonal', pool: 'kurti', poolIdx: 4 }, link: '/shop?category=seasonal' },
+  { id: 'premium', name: 'Premium Collection', tagline: 'Hand-finished pieces for occasions that matter', art: { kind: 'gown', color: '#7a2f3a', accent: '#d6be9c', variant: 1, pattern: 'jacquard', bg: BG[1], photo: 'categories/premium', pool: 'gown,dress', poolIdx: 0 }, link: '/shop?category=premium' },
 ];
 
 // ── Products ─────────────────────────────────────────────────
@@ -81,8 +81,14 @@ const DESC: Record<Product['category'], string> = {
   dress: 'A considered silhouette with a fitted bodice and a skirt that moves. Fully lined, with a concealed side zip and a deep hem so it hangs beautifully.',
 };
 
+/** Fallback photo pool for a garment kind (public/photos/pool/<name>/) */
+const POOL_FOR: Record<ArtKind, string> = { kurti: 'kurti', dress: 'dress', gown: 'gown,dress', threepiece: 'three-piece', fabric: 'fabric', tape: '', spools: '', rail: '' };
+const poolCount: Record<string, number> = {};
+
 export const PRODUCTS: Product[] = ROWS.map((r, i) => {
   const [name, category, coll, kind, colors, pattern, price, off, fabric, variant, flag, occasion, style] = r;
+  const pool = POOL_FOR[kind];
+  const poolIdx = (poolCount[pool] = (poolCount[pool] ?? -1) + 1);
   const compareAt = off ? Math.round(price / (1 - off / 100) / 50) * 50 : undefined;
   const sizes = SIZES;
   const soldOut = i % 4 === 0 ? ['XXL'] : i % 7 === 0 ? ['XS', 'XXL'] : [];
@@ -110,20 +116,34 @@ export const PRODUCTS: Product[] = ROWS.map((r, i) => {
     isBest: flag === 'B',
     occasion,
     style,
-    art: { kind, color: colors[0].hex, accent: colors[1].hex === colors[0].hex ? '#d6be9c' : '#d6be9c', variant, pattern, bg: BG[i % BG.length] },
+    art: { kind, color: colors[0].hex, accent: '#d6be9c', variant, pattern, bg: BG[i % BG.length], photo: `products/${slug(name)}/1`, pool, poolIdx: poolIdx + (kind === 'gown' ? 3 : 0) },
     createdAt: `2026-${String(Math.min(month, 12)).padStart(2, '0')}-${String(1 + ((i * 3) % 27)).padStart(2, '0')}`,
   } as Product;
 });
 
-/** Art spec for a product's nth gallery image (front, detail, back, fabric) */
+/**
+ * Art spec for a product's gallery images. Photo slots (public/photos/products/<slug>/…):
+ *   1 front (main)  ·  2 second angle (shown on hover)  ·  3 back  ·  4 fabric close-up
+ * A colour-specific shot can be added as products/<slug>/<colour-slug>/1 … 4 and wins when that colour is selected.
+ */
 export function productViews(p: Product, colorHex?: string): ArtSpec[] {
   const base = { ...p.art, color: colorHex ?? p.art.color };
-  return [
-    { ...base, view: 'front' },
-    { ...base, view: 'detail' },
-    { ...base, view: 'back' },
-    { ...base, view: 'fabric', kind: 'fabric' },
-  ];
+  const colour = p.colors.find((c) => c.hex === (colorHex ?? p.art.color));
+  const cs = colour ? slug(colour.name) : '';
+  const names: ArtView[] = ['front', 'detail', 'back', 'fabric'];
+  return names.map((view, n) => {
+    const key = `products/${p.slug}`;
+    const spec: ArtSpec = {
+      ...base,
+      view,
+      photo: `${key}/${n + 1}`,
+      photoFirst: cs ? `${key}/${cs}/${n + 1}` : undefined,
+      poolIdx: p.art.poolIdx ?? 0,
+      poolView: n,
+    };
+    if (view === 'fabric') return { ...spec, kind: 'fabric', pool: 'fabric', poolView: 0 };
+    return spec;
+  });
 }
 
 export const REVIEWS: Review[] = [
@@ -155,6 +175,7 @@ const DROWS: DRow[] = [
   ['Palash Layered Kurti', 'kurti', 'Festive', 'Terracotta', 'Eid', 'Georgette', 3900, 'kurti', '#b5694f', 3, 'floral'],
   ['Tuberose Three Piece', 'three-piece', 'Classic', 'Lilac', 'Everyday', 'Cotton lawn', 4900, 'threepiece', '#b7a9c7', 2, 'floral'],
 ];
+const dPool: Record<string, number> = {};
 export const DESIGNS: Design[] = DROWS.map((r, i) => ({
   id: `DF-D-${1001 + i}`,
   name: r[0],
@@ -164,7 +185,10 @@ export const DESIGNS: Design[] = DROWS.map((r, i) => ({
   occasion: r[4],
   fabric: r[5],
   priceFrom: r[6],
-  art: { kind: r[7], color: r[8], accent: '#d6be9c', variant: r[9], pattern: r[10], bg: BG[i % BG.length] },
+  art: {
+    kind: r[7], color: r[8], accent: '#d6be9c', variant: r[9], pattern: r[10], bg: BG[i % BG.length],
+    photo: `designs/${`DF-D-${1001 + i}`.toLowerCase()}`, pool: POOL_FOR[r[7]], poolIdx: (dPool[r[7]] = (dPool[r[7]] ?? -1) + 1) + 2,
+  },
 }));
 
 export const DESIGN_FILTERS = {
@@ -182,14 +206,14 @@ export const DESIGN_FILTERS = {
 
 // ── Fabrics & customisation ──────────────────────────────────
 export const FABRICS: Fabric[] = [
-  { id: 'cotton-lawn', name: 'Cotton Lawn', feel: 'Light, crisp, breathable', perMeter: 450, bestFor: 'Everyday kurti & three piece', art: { kind: 'fabric', color: '#d9b3ad', pattern: 'plain' } },
-  { id: 'linen', name: 'Linen Blend', feel: 'Textured, airy, relaxed', perMeter: 780, bestFor: 'Office & co-ord sets', art: { kind: 'fabric', color: '#c4a47a', pattern: 'stripe' } },
-  { id: 'mulmul', name: 'Mulmul', feel: 'Whisper-soft, fine weave', perMeter: 620, bestFor: 'Chikankari & summer wear', art: { kind: 'fabric', color: '#efe5d4', pattern: 'plain' } },
-  { id: 'georgette', name: 'Georgette', feel: 'Fluid, light drape', perMeter: 920, bestFor: 'Eid & festive three piece', art: { kind: 'fabric', color: '#b98787', pattern: 'dots', accent: '#f3e6d0' } },
-  { id: 'chiffon', name: 'Chiffon', feel: 'Sheer, floaty', perMeter: 980, bestFor: 'Dupatta & layered styles', art: { kind: 'fabric', color: '#b7a9c7', pattern: 'plain' } },
-  { id: 'katan', name: 'Silk Katan', feel: 'Rich, structured, lustrous', perMeter: 3200, bestFor: 'Wedding & premium gowns', art: { kind: 'fabric', color: '#7a2f3a', pattern: 'jacquard' } },
-  { id: 'velvet', name: 'Velvet', feel: 'Deep pile, winter weight', perMeter: 1850, bestFor: 'Winter wedding wear', art: { kind: 'fabric', color: '#5b3a52', pattern: 'plain' } },
-  { id: 'jamdani', name: 'Jamdani-inspired Weave', feel: 'Fine, woven motif', perMeter: 2600, bestFor: 'Signature occasion pieces', art: { kind: 'fabric', color: '#d6be9c', pattern: 'floral', accent: '#b98787' } },
+  { id: 'cotton-lawn', name: 'Cotton Lawn', feel: 'Light, crisp, breathable', perMeter: 450, bestFor: 'Everyday kurti & three piece', art: { kind: 'fabric', color: '#d9b3ad', pattern: 'plain', photo: 'fabrics/cotton-lawn', pool: 'fabric', poolIdx: 0 } },
+  { id: 'linen', name: 'Linen Blend', feel: 'Textured, airy, relaxed', perMeter: 780, bestFor: 'Office & co-ord sets', art: { kind: 'fabric', color: '#c4a47a', pattern: 'stripe', photo: 'fabrics/linen', pool: 'fabric', poolIdx: 1 } },
+  { id: 'mulmul', name: 'Mulmul', feel: 'Whisper-soft, fine weave', perMeter: 620, bestFor: 'Chikankari & summer wear', art: { kind: 'fabric', color: '#efe5d4', pattern: 'plain', photo: 'fabrics/mulmul', pool: 'fabric', poolIdx: 2 } },
+  { id: 'georgette', name: 'Georgette', feel: 'Fluid, light drape', perMeter: 920, bestFor: 'Eid & festive three piece', art: { kind: 'fabric', color: '#b98787', pattern: 'dots', accent: '#f3e6d0', photo: 'fabrics/georgette', pool: 'fabric', poolIdx: 3 } },
+  { id: 'chiffon', name: 'Chiffon', feel: 'Sheer, floaty', perMeter: 980, bestFor: 'Dupatta & layered styles', art: { kind: 'fabric', color: '#b7a9c7', pattern: 'plain', photo: 'fabrics/chiffon', pool: 'fabric', poolIdx: 4 } },
+  { id: 'katan', name: 'Silk Katan', feel: 'Rich, structured, lustrous', perMeter: 3200, bestFor: 'Wedding & premium gowns', art: { kind: 'fabric', color: '#7a2f3a', pattern: 'jacquard', photo: 'fabrics/katan', pool: 'fabric', poolIdx: 5 } },
+  { id: 'velvet', name: 'Velvet', feel: 'Deep pile, winter weight', perMeter: 1850, bestFor: 'Winter wedding wear', art: { kind: 'fabric', color: '#5b3a52', pattern: 'plain', photo: 'fabrics/velvet', pool: 'fabric', poolIdx: 6 } },
+  { id: 'jamdani', name: 'Jamdani-inspired Weave', feel: 'Fine, woven motif', perMeter: 2600, bestFor: 'Signature occasion pieces', art: { kind: 'fabric', color: '#d6be9c', pattern: 'floral', accent: '#b98787', photo: 'fabrics/jamdani', pool: 'fabric', poolIdx: 7 } },
 ];
 
 export const NECKLINES = ['Round', 'V-neck', 'Square / Boat'];
@@ -218,12 +242,12 @@ export const FAQS = [
 ];
 
 export const BLOG = [
-  { slug: 'how-to-choose-the-right-fit', title: 'How to choose the right fit for your body shape', cat: 'Fit guide', date: '2026-11-18', read: 5, art: { kind: 'tape', color: '#f1e8d6', bg: '#e8dccb' } as ArtSpec, excerpt: 'Slim, regular or loose — what each really means on a kurti, and how to tell your tailor what you want.', body: ['Fit is a conversation between your body, the garment and how you move through the day. A slim fit follows the line of the torso closely and suits structured fabrics; a regular fit leaves roughly two inches of ease at the bust and hip; a loose fit is relaxed and best in fluid fabrics like georgette or mulmul.', 'When you book a home measurement, our specialist will ask you to choose a fit preference. You can save several profiles — one for everyday wear and another for occasions where you want a closer line.', 'If you are between sizes, choose the fit for the fabric: stretch-free cottons benefit from a little more ease; crepe and viscose drape well closer to the body.'] },
-  { slug: 'eid-colour-guide', title: 'The Eid colour guide: what to wear this season', cat: 'Style', date: '2026-11-05', read: 4, art: { kind: 'dress', color: '#c99a3b', variant: 1, pattern: 'stripe', bg: '#e8d9d3' } as ArtSpec, excerpt: 'Muted rose, sage, champagne — a quiet palette that photographs beautifully and flatters every skin tone.', body: ['Festive does not have to mean loud. This season we are leaning into muted rose, sage and champagne — tones that look rich in natural light and pair easily with traditional jewellery.', 'Pick one statement element — embroidery on the yoke, a jacquard dupatta, a gold hem band — and keep everything else calm.'] },
-  { slug: 'caring-for-chikankari', title: 'Caring for chikankari and hand embroidery', cat: 'Care', date: '2026-10-21', read: 3, art: { kind: 'kurti', color: '#efe5d4', variant: 3, pattern: 'jacquard', bg: '#e5d8c3' } as ArtSpec, excerpt: 'Simple habits that keep hand-worked garments looking new for years.', body: ['Hand embroidery is delicate. Wash gently in cold water with a mild detergent, never wring, and dry in shade. Iron on the reverse over a soft towel.', 'Store embroidered pieces folded in muslin rather than plastic so the fabric can breathe.'] },
-  { slug: 'fabrics-for-bangladesh-summers', title: 'Fabrics that work in a Bangladesh summer', cat: 'Fabric', date: '2026-10-08', read: 4, art: { kind: 'fabric', color: '#b98787', pattern: 'dots', accent: '#f3e6d0' } as ArtSpec, excerpt: 'Cotton lawn, mulmul and linen blends — and why weave matters more than fibre alone.', body: ['In heat and humidity you want a fabric that moves air. Cotton lawn and mulmul have an open, fine weave; linen blends add texture without trapping heat.', 'Avoid heavy synthetics for long days. If you love georgette, choose a lined version in a lighter weight.'] },
-  { slug: 'what-to-expect-home-measurement', title: 'What to expect from a home measurement visit', cat: 'Service', date: '2026-09-27', read: 3, art: { kind: 'spools', color: '#b98787', bg: '#e8dccb' } as ArtSpec, excerpt: 'From booking to approval — a plain-language walk through the visit.', body: ['Your specialist calls to confirm, arrives at the chosen slot, and takes around twenty to thirty minutes. She records the measurements on a digital form which you review and approve on the spot.', 'Wear fitted, light clothing if you can. You can reuse the saved measurements for future orders.'] },
-  { slug: 'styling-a-dupatta', title: 'Five ways to style a dupatta', cat: 'Style', date: '2026-09-11', read: 3, art: { kind: 'threepiece', color: '#d7c5a5', accent: '#b98787', variant: 1, pattern: 'jacquard', bg: '#ece3d5' } as ArtSpec, excerpt: 'Drape, pin, layer — small changes that change the whole outfit.', body: ['A dupatta frames the outfit. Try the classic shoulder drape for daytime, a single-side pin for events, or a loose neck loop for a relaxed, modern look.'] },
+  { slug: 'how-to-choose-the-right-fit', title: 'How to choose the right fit for your body shape', cat: 'Fit guide', date: '2026-11-18', read: 5, art: { kind: 'tape', color: '#f1e8d6', bg: '#e8dccb' , photo: 'blog/how-to-choose-the-right-fit' } as ArtSpec, excerpt: 'Slim, regular or loose — what each really means on a kurti, and how to tell your tailor what you want.', body: ['Fit is a conversation between your body, the garment and how you move through the day. A slim fit follows the line of the torso closely and suits structured fabrics; a regular fit leaves roughly two inches of ease at the bust and hip; a loose fit is relaxed and best in fluid fabrics like georgette or mulmul.', 'When you book a home measurement, our specialist will ask you to choose a fit preference. You can save several profiles — one for everyday wear and another for occasions where you want a closer line.', 'If you are between sizes, choose the fit for the fabric: stretch-free cottons benefit from a little more ease; crepe and viscose drape well closer to the body.'] },
+  { slug: 'eid-colour-guide', title: 'The Eid colour guide: what to wear this season', cat: 'Style', date: '2026-11-05', read: 4, art: { kind: 'dress', color: '#c99a3b', variant: 1, pattern: 'stripe', bg: '#e8d9d3' , photo: 'blog/eid-colour-guide', pool: 'dress', poolIdx: 2 } as ArtSpec, excerpt: 'Muted rose, sage, champagne — a quiet palette that photographs beautifully and flatters every skin tone.', body: ['Festive does not have to mean loud. This season we are leaning into muted rose, sage and champagne — tones that look rich in natural light and pair easily with traditional jewellery.', 'Pick one statement element — embroidery on the yoke, a jacquard dupatta, a gold hem band — and keep everything else calm.'] },
+  { slug: 'caring-for-chikankari', title: 'Caring for chikankari and hand embroidery', cat: 'Care', date: '2026-10-21', read: 3, art: { kind: 'kurti', color: '#efe5d4', variant: 3, pattern: 'jacquard', bg: '#e5d8c3' , photo: 'blog/caring-for-chikankari', pool: 'kurti', poolIdx: 2 } as ArtSpec, excerpt: 'Simple habits that keep hand-worked garments looking new for years.', body: ['Hand embroidery is delicate. Wash gently in cold water with a mild detergent, never wring, and dry in shade. Iron on the reverse over a soft towel.', 'Store embroidered pieces folded in muslin rather than plastic so the fabric can breathe.'] },
+  { slug: 'fabrics-for-bangladesh-summers', title: 'Fabrics that work in a Bangladesh summer', cat: 'Fabric', date: '2026-10-08', read: 4, art: { kind: 'fabric', color: '#b98787', pattern: 'dots', accent: '#f3e6d0' , photo: 'blog/fabrics-for-bangladesh-summers', pool: 'fabric', poolIdx: 3 } as ArtSpec, excerpt: 'Cotton lawn, mulmul and linen blends — and why weave matters more than fibre alone.', body: ['In heat and humidity you want a fabric that moves air. Cotton lawn and mulmul have an open, fine weave; linen blends add texture without trapping heat.', 'Avoid heavy synthetics for long days. If you love georgette, choose a lined version in a lighter weight.'] },
+  { slug: 'what-to-expect-home-measurement', title: 'What to expect from a home measurement visit', cat: 'Service', date: '2026-09-27', read: 3, art: { kind: 'spools', color: '#b98787', bg: '#e8dccb' , photo: 'blog/what-to-expect-home-measurement' } as ArtSpec, excerpt: 'From booking to approval — a plain-language walk through the visit.', body: ['Your specialist calls to confirm, arrives at the chosen slot, and takes around twenty to thirty minutes. She records the measurements on a digital form which you review and approve on the spot.', 'Wear fitted, light clothing if you can. You can reuse the saved measurements for future orders.'] },
+  { slug: 'styling-a-dupatta', title: 'Five ways to style a dupatta', cat: 'Style', date: '2026-09-11', read: 3, art: { kind: 'threepiece', color: '#d7c5a5', accent: '#b98787', variant: 1, pattern: 'jacquard', bg: '#ece3d5' , photo: 'blog/styling-a-dupatta', pool: 'three-piece', poolIdx: 2 } as ArtSpec, excerpt: 'Drape, pin, layer — small changes that change the whole outfit.', body: ['A dupatta frames the outfit. Try the classic shoulder drape for daytime, a single-side pin for events, or a loose neck loop for a relaxed, modern look.'] },
 ];
 
 export const POLICIES: Record<string, { title: string; updated: string; sections: Array<{ h: string; p: string }> }> = {

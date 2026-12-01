@@ -3,8 +3,9 @@
  *
  * The design preview has no photography, so every "photo" is drawn here as a
  * consistent studio-style SVG (garment on a brass hanger against a tonal wall).
- * Every product/design stores an `ArtSpec`; when real photography exists, set
- * `Product.photos` and `<app-art>` will render the image instead.
+ * Every product/design stores an `ArtSpec`. `<app-art>` is photo-first: it asks
+ * PhotoService for a real photo (exact slot → fallback pool) and only draws this
+ * SVG when no photograph exists. See public/photos/README.md.
  */
 
 export type ArtKind =
@@ -27,6 +28,15 @@ export interface ArtSpec {
   variant?: number;
   pattern?: ArtPattern;
   view?: ArtView;
+  /** Photo slot key, e.g. `products/noor-jacquard-three-piece/1`. Resolved against public/photos/manifest.json */
+  photo?: string;
+  /** Tried before `photo` — used for a colour-specific shot */
+  photoFirst?: string;
+  /** Fallback photo pool(s), comma separated in priority order, e.g. `gown,dress` → public/photos/pool/<name>/ */
+  pool?: string;
+  poolIdx?: number;
+  /** which angle of a pool slot (0 front, 1 second angle, 2 back) — spreads photos so views differ */
+  poolView?: number;
 }
 
 // ── colour helpers ───────────────────────────────────────────

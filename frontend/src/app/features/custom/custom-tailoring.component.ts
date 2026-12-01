@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DESIGNS, FABRICS, FAQS, TESTIMONIALS } from '../../core/data/catalog.data';
 import { BdtPipe } from '../../shared/pipes';
 import { ArtComponent } from '../../shared/ui/art.component';
-import { ArtSpec } from '../../shared/ui/art';
+import { SITE_ART } from '../../core/data/site-art';
 import { IconComponent } from '../../shared/ui/icon.component';
 
 @Component({
@@ -135,11 +135,8 @@ export class CustomTailoringComponent {
   fabrics = FABRICS;
   reviews = TESTIMONIALS.slice(0, 3);
   faqs = FAQS.slice(0, 5);
-  a = {
-    gown: { kind: 'gown', color: '#b98787', accent: '#d6be9c', variant: 2, bg: '#ece3d5' } as ArtSpec,
-    tape: { kind: 'tape', color: '#f1e8d6', bg: '#e8dccb' } as ArtSpec,
-  };
-  necks = [0, 1, 2].map((v) => ({ l: ['Round', 'V-neck', 'Square'][v], a: { kind: 'kurti', color: '#b98787', variant: v, view: 'detail', bg: '#ece3d5' } as ArtSpec }));
+  a = { gown: SITE_ART.customHero, tape: SITE_ART.customTape };
+  necks = SITE_ART.necks.map((a, v) => ({ l: ['Round', 'V-neck', 'Square'][v], a }));
   privacy = [
     { t: 'Verified women only', d: 'Every specialist is identity-verified and background-checked before she can be assigned to a home visit.' },
     { t: 'You approve every number', d: 'Measurements are shown to you on the form and only submitted once you approve them.' },

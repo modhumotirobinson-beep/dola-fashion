@@ -5,6 +5,7 @@ import { map } from 'rxjs';
 import { PRODUCTS, REVIEWS, productViews } from '../../core/data/catalog.data';
 import { Product } from '../../core/models/models';
 import { CartService } from '../../core/services/cart.service';
+import { PhotoService } from '../../core/services/photo.service';
 import { ToastService } from '../../core/services/toast.service';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { BdtPipe } from '../../shared/pipes';
@@ -36,7 +37,7 @@ import { QuickViewComponent } from '../../shared/ui/quick-view.component';
             </div>
             <div class="main" (mousemove)="zoomMove($event)" (mouseleave)="zoom.set(false)" (mouseenter)="zoom.set(true)">
               <div class="zoomable" [style.transform]="zoom() ? 'scale(1.7)' : 'none'" [style.transform-origin]="origin()">
-                <app-art [spec]="views()[img()]" ratio="3 / 4" />
+                <app-art [spec]="current()" [alt]="p.name" ratio="3 / 4" />
               </div>
               <div class="flags">@if (p.isNew) { <span class="tag">New</span> } @if (p.compareAt) { <span class="tag sale">−{{ pct() }}%</span> }</div>
             </div>
@@ -199,7 +200,14 @@ export class ProductComponent {
       if (p) { this.color.set(p.colors[0].hex); this.size.set(''); this.img.set(0); this.qty.set(1); this.sizeError.set(false); }
     }, { allowSignalWrites: true });
   }
-  views = computed(() => productViews(this.p()!, this.color()));
+  private photos = inject(PhotoService);
+  /** With real photography, the gallery shows only the shots that exist; without, all generated views. */
+  views = computed(() => {
+    const all = productViews(this.p()!, this.color());
+    const real = this.photos.gallery(all);
+    return real.length ? real : all;
+  });
+  current = computed(() => this.views()[this.img()] ?? this.views()[0]);
   colorName = computed(() => this.p()?.colors.find((c) => c.hex === this.color())?.name ?? '');
   catLabel = computed(() => ({ 'three-piece': 'Three Piece', kurti: 'Kurti', dress: 'Dresses' } as Record<string, string>)[this.p()?.category ?? ''] ?? '');
   pct = computed(() => { const p = this.p(); return p?.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0; });

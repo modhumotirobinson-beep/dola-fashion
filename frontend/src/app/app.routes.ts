@@ -18,6 +18,7 @@ export const routes: Routes = [
       { path: 'our-story', title: 'Our Story — DOLA FASHION', loadComponent: () => import('./features/pages/about.component').then((m) => m.StoryComponent) },
       { path: 'outlet', title: 'Our Outlet — DOLA FASHION', loadComponent: () => import('./features/pages/about.component').then((m) => m.OutletComponent) },
       { path: 'contact', title: 'Contact — DOLA FASHION', loadComponent: () => import('./features/pages/contact.component').then((m) => m.ContactComponent) },
+      { path: 'photo-guide', title: 'Photo guide — DOLA FASHION', loadComponent: () => import('./features/pages/photo-guide.component').then((m) => m.PhotoGuideComponent) },
       { path: 'faq', title: 'FAQ — DOLA FASHION', loadComponent: () => import('./features/pages/faq.component').then((m) => m.FaqComponent) },
       { path: 'privacy', title: 'Privacy Policy — DOLA FASHION', data: { policy: 'privacy' }, loadComponent: () => import('./features/pages/policy.component').then((m) => m.PolicyComponent) },
       { path: 'terms', title: 'Terms & Conditions — DOLA FASHION', data: { policy: 'terms' }, loadComponent: () => import('./features/pages/policy.component').then((m) => m.PolicyComponent) },

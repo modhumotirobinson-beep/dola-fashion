@@ -46,9 +46,42 @@ Routing uses the URL hash (`/#/shop`), so deep links work on Pages without extra
 
 Demo state (cart, wishlist, bookings you create) is stored in `localStorage` under keys prefixed `dola.`. Clear site data to reset.
 
-## Imagery
+## Imagery — real dress photos
 
-No photography was available, so garments are rendered by a built-in SVG art engine (`src/app/shared/ui/art.ts`). To use real photos, add URLs to a product's `photos` array in `src/app/core/data/catalog.data.ts`; the card, gallery and quick view pick them up automatically (first two photos are used for the hover effect).
+Every image slot is **photo-first**: a real photograph is shown when one exists, otherwise the generated SVG artwork (`src/app/shared/ui/art.ts`) is drawn. Nothing breaks when photos are missing, and you can add them gradually.
+
+Open `/#/photo-guide` in the running site (or **Preview → Photo guide**) to see every slot, its exact file name, and whether it is currently a real photo, a pool photo or artwork. It also exports a CSV shoot checklist.
+
+**Fastest route to a fully photographic site — pools.** Put 6–10 photos per category in:
+
+```
+frontend/public/photos/pool/three-piece/   frontend/public/photos/pool/kurti/
+frontend/public/photos/pool/dress/         frontend/public/photos/pool/gown/
+frontend/public/photos/pool/fabric/
+```
+
+Every product, design, category tile, booking tile, blog cover and the homepage hero fill from these. File names don't matter.
+
+**Exact photos (always win over pools):**
+
+| File (under `frontend/public/photos/`) | Used for |
+|---|---|
+| `products/<slug>/1.jpg` … `4.jpg` | front · second angle (hover) · back · fabric close-up |
+| `products/<slug>/<colour>/1.jpg` | optional shot for one colour (`muted-rose`, `ivory` …) |
+| `designs/df-d-1001.jpg` | design gallery and booking |
+| `categories/kurti.jpg`, `fabrics/cotton-lawn.jpg`, `blog/<post-slug>.jpg` | tiles, swatches, covers |
+| `site/hero.jpg` | the homepage hero (one big editorial image) |
+| `site/outlet.jpg`, `site/factory.jpg`, `site/tailoring.jpg` … | other site images — see the guide page |
+
+A product with exact photos shows **only** those (never another dress from a pool). Formats: JPG, PNG, WebP, AVIF; names are case-insensitive.
+
+```bash
+npm run photos            # index the photos (runs automatically before npm start and every build)
+npm run photos:watch      # re-index automatically while you add files
+npm run photos:optimize   # shrink big files in place to ≤1400 px (keep your originals elsewhere)
+```
+
+Commit the photos and push — the GitHub Actions workflow indexes them and redeploys the preview. Use only photographs you own or have licensed for commercial use. Aim for under ~300 KB per image.
 
 ## Project structure
 

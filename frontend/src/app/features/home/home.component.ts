@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signa
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CATEGORIES, PRODUCTS, TESTIMONIALS } from '../../core/data/catalog.data';
+import { SITE_ART } from '../../core/data/site-art';
 import { Product } from '../../core/models/models';
 import { I18nService } from '../../core/services/i18n.service';
 import { ToastService } from '../../core/services/toast.service';
-import { ArtComponent, HeroArtComponent } from '../../shared/ui/art.component';
+import { ArtComponent } from '../../shared/ui/art.component';
+import { HeroArtComponent } from '../../shared/ui/hero-art.component';
 import { ArtSpec } from '../../shared/ui/art';
 import { IconComponent } from '../../shared/ui/icon.component';
 import { ProductCardComponent } from '../../shared/ui/product-card.component';
@@ -54,19 +56,12 @@ export class HomeComponent {
     { v: '24', l: 'skilled in-house tailors' },
     { v: '1', l: 'free alteration, always' },
   ];
-  social: ArtSpec[] = [
-    { kind: 'kurti', color: '#b98787', variant: 1, bg: '#ece3d5' },
-    { kind: 'fabric', color: '#d6be9c', pattern: 'floral', accent: '#b98787' },
-    { kind: 'dress', color: '#2f2c2a', variant: 2, bg: '#e8d9d3' },
-    { kind: 'spools', color: '#b98787', bg: '#e8dccb' },
-    { kind: 'threepiece', color: '#d7c5a5', variant: 1, pattern: 'jacquard', accent: '#b98787', bg: '#e5d8c3' },
-    { kind: 'tape', color: '#f1e8d6', bg: '#e8dccb' },
-  ];
-  outletArt: ArtSpec = { kind: 'rail', color: '#6d7f6a', accent: '#b98787', bg: '#e7dccb' };
-  tapeArt: ArtSpec = { kind: 'tape', color: '#f1e8d6', bg: '#e8dccb' };
-  spoolArt: ArtSpec = { kind: 'spools', color: '#b98787', bg: '#e8dccb' };
-  fabricArt: ArtSpec = { kind: 'fabric', color: '#d6be9c', pattern: 'jacquard', accent: '#b98787' };
-  gownArt: ArtSpec = { kind: 'gown', color: '#7a2f3a', variant: 1, pattern: 'jacquard', accent: '#d6be9c', bg: '#e8d9d3' };
+  social: ArtSpec[] = SITE_ART.social;
+  outletArt: ArtSpec = SITE_ART.outlet;
+  tapeArt: ArtSpec = SITE_ART.tape;
+  spoolArt: ArtSpec = SITE_ART.factory;
+  fabricArt: ArtSpec = SITE_ART.fabric;
+  gownArt: ArtSpec = SITE_ART.tailoring;
 
   scrollRail(dir: number): void {
     const el = this.rail()?.nativeElement;

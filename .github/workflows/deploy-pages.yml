@@ -31,6 +31,10 @@ jobs:
 
       - run: npm ci
 
+      # Index the real photos committed under frontend/public/photos so the site shows them instead of artwork.
+      - name: Index photos
+        run: node scripts/photos.mjs
+
       # The app uses hash-based routing, so deep links work on GitHub Pages without a 404 fallback.
       - name: Build
         run: npx ng build --configuration production --base-href "/${{ github.event.repository.name }}/"

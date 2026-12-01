@@ -4,6 +4,7 @@ import { Product } from '../../core/models/models';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { ToastService } from '../../core/services/toast.service';
 import { productViews } from '../../core/data/catalog.data';
+import { PhotoService } from '../../core/services/photo.service';
 import { BdtPipe } from '../pipes';
 import { ArtComponent } from './art.component';
 import { IconComponent } from './icon.component';
@@ -17,8 +18,8 @@ import { IconComponent } from './icon.component';
     <article class="card">
       <div class="media">
         <a [routerLink]="['/product', product().slug]" class="img" [attr.aria-label]="product().name">
-          <app-art [spec]="views()[0]" [src]="product().photos?.[0] ?? null" [alt]="product().name" />
-          <app-art class="alt" [spec]="views()[1]" [src]="product().photos?.[1] ?? null" />
+          <app-art [spec]="main()" [src]="product().photos?.[0] ?? null" [alt]="product().name" />
+          @if (hover(); as h) { <app-art class="alt" [spec]="h" [src]="product().photos?.[1] ?? null" /> }
         </a>
         <div class="tags">
           @if (product().isNew) { <span class="tag">New</span> }
@@ -78,7 +79,13 @@ export class ProductCardComponent {
   private wl = inject(WishlistService);
   private toast = inject(ToastService);
   private tick = signal(0);
+  private photos = inject(PhotoService);
   views = computed(() => productViews(this.product()));
+  private gallery = computed(() => this.photos.gallery(this.views()));
+  /** main image: first real shot, else the generated front view */
+  main = computed(() => this.gallery()[0] ?? this.views()[0]);
+  /** hover image: second real shot; with photography there is no artwork fallback, so no hover if only one shot exists */
+  hover = computed(() => (this.gallery().length ? (this.gallery()[1] ?? null) : this.views()[1]));
   pct = computed(() => { const p = this.product(); return p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0; });
   wished = computed(() => { this.tick(); return this.wl.has(this.product().id); });
   toggleWish(): void {

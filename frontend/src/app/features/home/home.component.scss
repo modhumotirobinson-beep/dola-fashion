@@ -20,6 +20,8 @@ em { font-style: italic; color: var(--champagne-deep); }
   position: absolute; top: 0; right: 0; bottom: 0; width: 58%;
   app-hero-art { animation: drift 24s ease-in-out infinite alternate; transform-origin: 70% 40%; }
 }
+// With real photography the artwork is a solid image block: keep it clear of the headline.
+@media (min-width: 1101px) { .hero:has(app-hero-art.is-photo) .hero-art { width: 50%; } }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.045); } }
 .hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 600px); padding-block: 72px 96px; }
 .hero-copy {

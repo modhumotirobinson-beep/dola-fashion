@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { productViews } from '../../core/data/catalog.data';
+import { PhotoService } from '../../core/services/photo.service';
 import { Product } from '../../core/models/models';
 import { CartService } from '../../core/services/cart.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -47,7 +48,8 @@ export class QuickViewComponent {
   color = signal('');
   size = signal('M');
   colorName = computed(() => this.product()?.colors.find((c) => c.hex === this.color())?.name ?? '');
-  view = computed(() => productViews(this.product()!, this.color())[0]);
+  private photos = inject(PhotoService);
+  view = computed(() => { const v = productViews(this.product()!, this.color()); return this.photos.gallery(v)[0] ?? v[0]; });
   constructor() {
     effect(() => {
       const p = this.product();

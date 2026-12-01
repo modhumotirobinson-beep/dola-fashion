@@ -41,5 +41,6 @@ export class DemoSwitcherComponent {
     { to: '/admin', label: 'Admin dashboard', sub: '21 business modules' },
     { to: '/staff', label: 'Female staff portal', sub: 'Mobile-first visit workflow' },
     { to: '/factory', label: 'Factory production', sub: 'Production board & QC gate' },
+    { to: '/photo-guide', label: 'Photo guide', sub: 'Where real dress photos go' },
   ];
 }
