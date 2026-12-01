@@ -50,6 +50,8 @@ Demo state (cart, wishlist, bookings you create) is stored in `localStorage` und
 
 Every image slot is **photo-first**: a real photograph is shown when one exists, otherwise the generated SVG artwork (`src/app/shared/ui/art.ts`) is drawn. Nothing breaks when photos are missing, and you can add them gradually.
 
+**Easiest (no folders, no file names): Admin → Products.** Each product row has a **Photos** button (front, second angle, back, fabric); **Add photos by category** fills a whole category at once; the Design Gallery has the same button. Photos are resized automatically and shown on the website immediately. In this design preview they are saved **in your own browser only** (so they are visible on the computer where you uploaded them, not to other visitors of the GitHub Pages site) — in the full system they are stored on the server. To show photos to everyone on the deployed preview, use the folder method below.
+
 Open `/#/photo-guide` in the running site (or **Preview → Photo guide**) to see every slot, its exact file name, and whether it is currently a real photo, a pool photo or artwork. It also exports a CSV shoot checklist.
 
 **Fastest route to a fully photographic site — pools.** Put 6–10 photos per category in:

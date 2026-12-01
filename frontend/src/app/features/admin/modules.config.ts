@@ -1,12 +1,12 @@
 import { CATEGORIES, DESIGNS, PRODUCTS, REVIEWS } from '../../core/data/catalog.data';
 import { CUSTOMERS, SUPPLIERS, isoDay } from '../../core/data/ops.data';
 
-export type ColKind = 'text' | 'money' | 'badge' | 'date' | 'num' | 'strong' | 'stars';
+export type ColKind = 'text' | 'money' | 'badge' | 'date' | 'num' | 'strong' | 'stars' | 'thumb';
 export interface Col { key: string; label: string; kind?: ColKind; }
 export interface FormField { key: string; label: string; type?: 'text' | 'number' | 'select' | 'date' | 'textarea'; options?: string[]; required?: boolean; full?: boolean; }
 export interface ModuleCfg {
   title: string; sub: string; idKey: string; cols: Col[]; rows: Array<Record<string, unknown>>;
-  filterKey?: string; addLabel?: string; fields?: FormField[]; statusKey?: string; statusCycle?: string[]; summary?: Array<{ l: string; fn: (r: Array<Record<string, any>>) => string }>; note?: string;
+  filterKey?: string; addLabel?: string; fields?: FormField[]; statusKey?: string; statusCycle?: string[]; /** rows can have real photos uploaded (Products / Design Gallery) */ photos?: 'product' | 'design'; summary?: Array<{ l: string; fn: (r: Array<Record<string, any>>) => string }>; note?: string;
 }
 
 const money = (n: number) => '৳' + n.toLocaleString('en-IN');
@@ -22,8 +22,8 @@ export const MODULES: Record<string, ModuleCfg> = {
     note: 'Contact details are masked for roles without customer-data permission.',
   },
   products: {
-    title: 'Products', sub: 'Ready-made catalogue', idKey: 'sku', filterKey: 'category', addLabel: 'Add product', statusKey: 'status', statusCycle: ['Active', 'Draft'],
-    cols: [{ key: 'sku', label: 'SKU', kind: 'strong' }, { key: 'name', label: 'Product' }, { key: 'category', label: 'Category' }, { key: 'price', label: 'Price', kind: 'money' }, { key: 'stock', label: 'Stock', kind: 'num' }, { key: 'status', label: 'Status', kind: 'badge' }],
+    title: 'Products', sub: 'Ready-made catalogue — click Photos on a row to add real dress photos', idKey: 'sku', photos: 'product', filterKey: 'category', addLabel: 'Add product', statusKey: 'status', statusCycle: ['Active', 'Draft'],
+    cols: [{ key: 'photo', label: '', kind: 'thumb' }, { key: 'sku', label: 'SKU', kind: 'strong' }, { key: 'name', label: 'Product' }, { key: 'category', label: 'Category' }, { key: 'price', label: 'Price', kind: 'money' }, { key: 'stock', label: 'Stock', kind: 'num' }, { key: 'status', label: 'Status', kind: 'badge' }],
     rows: PRODUCTS.map((p) => ({ sku: p.sku, name: p.name, category: p.category, price: p.price, stock: p.stock, status: p.stock === 0 ? 'Out of stock' : p.stock < 8 ? 'Low stock' : 'Active' })),
     fields: [{ key: 'name', label: 'Product name', required: true, full: true }, { key: 'category', label: 'Category', type: 'select', options: ['three-piece', 'kurti', 'dress'] }, { key: 'price', label: 'Price (৳)', type: 'number', required: true }, { key: 'stock', label: 'Opening stock', type: 'number' }],
     summary: [{ l: 'Products', fn: (r) => String(r.length) }, { l: 'Units in stock', fn: (r) => String(sum(r, 'stock')) }, { l: 'Low / out of stock', fn: (r) => String(r.filter((x) => x['status'] !== 'Active').length) }],
@@ -35,8 +35,8 @@ export const MODULES: Record<string, ModuleCfg> = {
     fields: [{ key: 'name', label: 'Category name', required: true, full: true }],
   },
   designs: {
-    title: 'Design Gallery', sub: 'Designs customers can choose for custom orders', idKey: 'id', filterKey: 'category', addLabel: 'Add design', statusKey: 'status', statusCycle: ['Active', 'Hidden'],
-    cols: [{ key: 'id', label: 'Design ID', kind: 'strong' }, { key: 'name', label: 'Name' }, { key: 'category', label: 'Category' }, { key: 'occasion', label: 'Occasion' }, { key: 'fabric', label: 'Fabric' }, { key: 'priceFrom', label: 'From', kind: 'money' }, { key: 'status', label: 'Status', kind: 'badge' }],
+    title: 'Design Gallery', sub: 'Designs customers can choose for custom orders — click Photos to add a real photo', idKey: 'id', photos: 'design', filterKey: 'category', addLabel: 'Add design', statusKey: 'status', statusCycle: ['Active', 'Hidden'],
+    cols: [{ key: 'photo', label: '', kind: 'thumb' }, { key: 'id', label: 'Design ID', kind: 'strong' }, { key: 'name', label: 'Name' }, { key: 'category', label: 'Category' }, { key: 'occasion', label: 'Occasion' }, { key: 'fabric', label: 'Fabric' }, { key: 'priceFrom', label: 'From', kind: 'money' }, { key: 'status', label: 'Status', kind: 'badge' }],
     rows: DESIGNS.map((d) => ({ id: d.id, name: d.name, category: d.category, occasion: d.occasion, fabric: d.fabric, priceFrom: d.priceFrom, status: 'Active' })),
     fields: [{ key: 'name', label: 'Design name', required: true }, { key: 'category', label: 'Category', type: 'select', options: ['three-piece', 'kurti', 'dress', 'gown'] }, { key: 'occasion', label: 'Occasion' }, { key: 'fabric', label: 'Fabric' }, { key: 'priceFrom', label: 'Starting price (৳)', type: 'number', required: true }],
     note: 'New designs are assigned the next Design ID automatically.',

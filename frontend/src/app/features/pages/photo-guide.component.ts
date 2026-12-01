@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { POOLS, PhotoSlot, SlotGroup, photoSlots } from '../../core/data/photo-slots';
 import { PhotoService } from '../../core/services/photo.service';
 import { ArtComponent } from '../../shared/ui/art.component';
@@ -8,7 +9,7 @@ type Status = 'photo' | 'pool' | 'art';
 @Component({
   selector: 'app-photo-guide',
   standalone: true,
-  imports: [ArtComponent],
+  imports: [ArtComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="head">
@@ -20,6 +21,7 @@ type Status = 'photo' | 'pool' | 'art';
     </section>
 
     <div class="container body">
+      <p class="easy"><b>Easiest way:</b> open <a routerLink="/admin/products">Admin → Products</a>, click <b>Photos</b> on a product (or <b>Add photos by category</b> to fill a whole category at once) and choose pictures from your computer. They show on the website immediately. <span class="muted">In this preview they are saved in your own browser only; use the folder method below to share photos with everyone who opens the deployed site.</span></p>
       <div class="how">
         <div><b>1 · Quick start (pools)</b><p>Put 6–10 photos per category in <code>photos/pool/kurti/</code>, <code>pool/three-piece/</code>, <code>pool/dress/</code>, <code>pool/gown/</code>. Every product, design and tile in that category fills from the pool — the fastest way to show management a fully photographic site.</p></div>
         <div><b>2 · Exact photos</b><p>For a specific product, save <code>photos/products/&lt;slug&gt;/1.jpg</code> (front), <code>2</code> (hover/angle), <code>3</code> (back), <code>4</code> (fabric). Exact photos always win over pool photos. Colour-specific: <code>products/&lt;slug&gt;/&lt;colour&gt;/1.jpg</code>.</p></div>
@@ -72,6 +74,7 @@ type Status = 'photo' | 'pool' | 'art';
     .head { padding: 72px 0 40px; background: var(--ivory-2); h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 8px 0 16px; } .lead { max-width: 720px; } }
     .body { padding-block: 48px 96px; }
     code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; background: var(--ivory-2); padding: 1px 6px; }
+    .easy { background: var(--ivory-2); padding: 18px 22px; margin: 0 0 32px; line-height: 1.65; font-size: 14.5px; a { text-decoration: underline; } }
     .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-bottom: 40px; b { display: block; font-weight: 500; margin-bottom: 6px; } p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.65; } @media (max-width: 900px) { grid-template-columns: 1fr; gap: 20px; } }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); margin-bottom: 40px; > div { padding: 22px; border-right: 1px solid var(--line); &:last-child { border: 0; } } b { display: block; font-family: var(--font-display); font-size: 2rem; font-weight: 400; } span { font-size: 12px; color: var(--ink-3); } @media (max-width: 700px) { grid-template-columns: repeat(2, 1fr); > div { border-bottom: 1px solid var(--line); } } }
     h3 { font-size: 1.3rem; margin: 0 0 14px; }
